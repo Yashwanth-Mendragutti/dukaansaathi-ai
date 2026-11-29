@@ -27,7 +27,7 @@ data/*.sqlite
 *.sqlite
 
 # AI Models & Weights
-models/
+/models/
 test_audio/
 *.gguf
 *.bin
