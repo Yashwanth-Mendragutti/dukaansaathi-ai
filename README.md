@@ -198,4 +198,6 @@ cd frontend && npm run build
 - **Hackathon:** Scaler × Wispr Flow — Build for Bharat
 - **Track:** Small Business
 - **Repository:** https://github.com/Yashwanth-Mendragutti/dukaansaathi-ai
-- **Demo Video:** *To be added after recording and publication.*
+- **Demo Video:** [Watch DukaanSaathi AI 3-Minute Demo on YouTube](https://youtu.be/_8K1UuVF8Ok)
+
+[![DukaanSaathi AI Demo Video](https://img.youtube.com/vi/_8K1UuVF8Ok/hqdefault.jpg)](https://youtu.be/_8K1UuVF8Ok)
