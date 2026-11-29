@@ -1,0 +1,67 @@
+services:
+  ollama:
+    image: ollama/ollama:latest
+    restart: unless-stopped
+    volumes:
+      - ollama_data:/root/.ollama
+    healthcheck:
+      test: ["CMD-SHELL", "ollama list || exit 1"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 15s
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      ollama:
+        condition: service_started
+    environment:
+      APP_ENV: development
+      APP_TIMEZONE: Asia/Kolkata
+      DATABASE_URL: sqlite:////app/data/dukaansaathi.db
+      LLM_PROVIDER: ollama
+      OLLAMA_BASE_URL: http://ollama:11434
+      OLLAMA_MODEL: qwen2.5:3b
+      LLM_TEMPERATURE: "0"
+      LLM_CONTEXT_LENGTH: "2048"
+      LLM_MAX_TOKENS: "512"
+      LLM_MAX_CONCURRENT_REQUESTS: "1"
+      LLM_TIMEOUT_SECONDS: "60"
+      STT_MODEL: small
+      STT_DEVICE: cpu
+      STT_COMPUTE_TYPE: int8
+      HF_HOME: /app/hf_cache
+    volumes:
+      - dukaansaathi_data:/app/data
+      - whisper_cache:/app/hf_cache
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health')\" || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:3000:80"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:80/ > /dev/null || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+
+volumes:
+  dukaansaathi_data:
+  ollama_data:
+  whisper_cache:
